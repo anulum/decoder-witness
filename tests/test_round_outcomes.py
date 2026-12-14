@@ -14,6 +14,7 @@ import io
 import json
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -62,9 +63,9 @@ def _raw(document: object) -> bytes:
     return json.dumps(document).encode("utf-8")
 
 
-def _code(raw: object) -> str:
+def _code(raw: Any) -> str:
     with pytest.raises(RoundOutcomeError) as caught:
-        export_outcomes(raw)  # type: ignore[arg-type]
+        export_outcomes(raw)
     assert str(caught.value) == caught.value.code
     return caught.value.code
 
