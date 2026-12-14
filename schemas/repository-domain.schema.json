@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "else": {
+    "properties": {
+      "evidence_maturity": {
+        "const": "architecture_only"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "capabilities": {
+        "minItems": 1
+      }
+    }
+  },
+  "properties": {
+    "capabilities": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "evidence": {
+            "additionalProperties": false,
+            "properties": {
+              "coverage_scope": {
+                "pattern": "^src/decoder_witness(/[a-z_]+)*$",
+                "type": "string"
+              },
+              "test_modules": {
+                "items": {
+                  "pattern": "^tests/test_[a-z0-9_]+\\.py$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "validation_anchor": {
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "coverage_scope",
+              "test_modules",
+              "validation_anchor"
+            ],
+            "type": "object"
+          },
+          "maturity": {
+            "enum": [
+              "computational_prototype"
+            ]
+          },
+          "module": {
+            "pattern": "^decoder_witness(\\.[a-z_][a-z0-9_]*)+$",
+            "type": "string"
+          },
+          "public_entry_points": {
+            "items": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "schema_ids_qualified": {
+            "items": {
+              "enum": [
+                "decoder_witness.syndrome_dataset.v1",
+                "decoder_witness.decoder_identity.v1",
+                "decoder_witness.round_outcome.v1",
+                "decoder_witness.comparison_report.v1"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "capability_id",
+          "evidence",
+          "maturity",
+          "module",
+          "public_entry_points",
+          "schema_ids_qualified"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "claims": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "domain_runtime_dependencies": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "evidence_maturity": {
+      "enum": [
+        "architecture_only",
+        "computational_prototype"
+      ]
+    },
+    "lifecycle": {
+      "const": "public_repository"
+    },
+    "owner_group": {
+      "const": "SCPN-QUANTUM-COMPUTING-SYSTEMS"
+    },
+    "planned_owned_schema_ids": {
+      "const": [
+        "decoder_witness.syndrome_dataset.v1",
+        "decoder_witness.decoder_identity.v1",
+        "decoder_witness.round_outcome.v1",
+        "decoder_witness.comparison_report.v1"
+      ]
+    },
+    "public_remote": {
+      "const": "https://github.com/anulum/decoder-witness"
+    },
+    "qualified_owned_schema_ids": {
+      "const": [
+        "decoder_witness.round_outcome.v1"
+      ]
+    },
+    "repository_name": {
+      "const": "DECODER-WITNESS"
+    },
+    "tooling_python": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_version": {
+          "const": "3.13.16"
+        },
+        "design_baseline": {
+          "const": "3.13"
+        },
+        "development_lock_sha256": {
+          "const": "47d49fc930fb0ab77ca5c6238ad52cf12ea8a6cbd28c02ffb5c117d8027e3aee"
+        },
+        "supported_range": {
+          "const": ">=3.13.16,<3.14"
+        }
+      },
+      "required": [
+        "actual_version",
+        "design_baseline",
+        "development_lock_sha256",
+        "supported_range"
+      ],
+      "type": "object"
+    },
+    "validation_profile": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "gotm.enterprise-repository-tier0.local-scaffold"
+        },
+        "profile_sha256": {
+          "const": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c"
+        },
+        "revision": {
+          "const": "2026-10-04"
+        },
+        "standard_sha256": {
+          "const": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c"
+        }
+      },
+      "required": [
+        "id",
+        "profile_sha256",
+        "revision",
+        "standard_sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "capabilities",
+    "claims",
+    "domain_runtime_dependencies",
+    "evidence_maturity",
+    "lifecycle",
+    "owner_group",
+    "planned_owned_schema_ids",
+    "public_remote",
+    "qualified_owned_schema_ids",
+    "repository_name",
+    "tooling_python",
+    "validation_profile"
+  ],
+  "then": {
+    "properties": {
+      "evidence_maturity": {
+        "const": "computational_prototype"
+      }
+    }
+  },
+  "title": "Decoder Witness local repository metadata",
+  "type": "object"
+}

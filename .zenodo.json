@@ -1,0 +1,19 @@
+{
+  "creators": [
+    {
+      "affiliation": "ANULUM",
+      "name": "Šotek, Miroslav",
+      "orcid": "0009-0009-3560-0851"
+    }
+  ],
+  "description": "Repository validation tooling, design and a first computational prototype (a per-trial round outcome exporter) for an independent tool that evaluates decoders of quantum error-correcting codes on identified syndrome data against withheld logical outcomes. No decoder, data set or record schema is released.",
+  "keywords": [
+    "quantum error correction",
+    "decoder benchmarking",
+    "syndrome data",
+    "logical error rate"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "title": "Decoder Witness",
+  "upload_type": "software"
+}

@@ -1,0 +1,86 @@
+{
+  "$id": "decoder_witness.round_outcome.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The decode-logical-rounds.v1 sidecar written by decoder_witness.round_outcomes: one composite recovery outcome per single-round trial. Rules beyond this schema, enforced by the exporter: source_sha256 is the SHA-256 of the exact observation bytes; round names are unique and so are attempt names; failed is true for a known residual syndrome or a known bit mismatch, false for a cleared syndrome with matching bits, and null otherwise.",
+  "properties": {
+    "config_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "decoder_revision": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "type": "string"
+    },
+    "denominator": {
+      "const": "single_round_trial"
+    },
+    "evidence": {
+      "enum": [
+        "simulated",
+        "measured"
+      ]
+    },
+    "outcomes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+            "type": "string"
+          },
+          "failed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "round_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "failed",
+          "round_id"
+        ],
+        "type": "object"
+      },
+      "maxItems": 8192,
+      "type": "array"
+    },
+    "producer": {
+      "const": "DECODER-WITNESS"
+    },
+    "profile": {
+      "const": "decode-logical-rounds.v1"
+    },
+    "run_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "trace_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "config_sha256",
+    "decoder_revision",
+    "denominator",
+    "evidence",
+    "outcomes",
+    "producer",
+    "profile",
+    "run_sha256",
+    "source_sha256",
+    "trace_sha256"
+  ],
+  "title": "Round outcome sidecar",
+  "type": "object"
+}

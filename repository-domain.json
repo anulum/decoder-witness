@@ -1,0 +1,53 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "round-outcomes",
+      "evidence": {
+        "coverage_scope": "src/decoder_witness",
+        "test_modules": [
+          "tests/test_command.py",
+          "tests/test_round_outcomes.py"
+        ],
+        "validation_anchor": "round-outcomes"
+      },
+      "maturity": "computational_prototype",
+      "module": "decoder_witness.round_outcomes",
+      "public_entry_points": [
+        "RoundOutcomeError",
+        "export_outcomes",
+        "main"
+      ],
+      "schema_ids_qualified": [
+        "decoder_witness.round_outcome.v1"
+      ]
+    }
+  ],
+  "claims": [],
+  "domain_runtime_dependencies": [],
+  "evidence_maturity": "computational_prototype",
+  "lifecycle": "public_repository",
+  "owner_group": "SCPN-QUANTUM-COMPUTING-SYSTEMS",
+  "planned_owned_schema_ids": [
+    "decoder_witness.syndrome_dataset.v1",
+    "decoder_witness.decoder_identity.v1",
+    "decoder_witness.round_outcome.v1",
+    "decoder_witness.comparison_report.v1"
+  ],
+  "public_remote": "https://github.com/anulum/decoder-witness",
+  "qualified_owned_schema_ids": [
+    "decoder_witness.round_outcome.v1"
+  ],
+  "repository_name": "DECODER-WITNESS",
+  "tooling_python": {
+    "actual_version": "3.13.16",
+    "design_baseline": "3.13",
+    "development_lock_sha256": "47d49fc930fb0ab77ca5c6238ad52cf12ea8a6cbd28c02ffb5c117d8027e3aee",
+    "supported_range": ">=3.13.16,<3.14"
+  },
+  "validation_profile": {
+    "id": "gotm.enterprise-repository-tier0.local-scaffold",
+    "profile_sha256": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c",
+    "revision": "2026-10-04",
+    "standard_sha256": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c"
+  }
+}

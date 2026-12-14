@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "round-outcomes",
+      "evidence": {
+        "coverage_scope": "src/decoder_witness",
+        "test_modules": [
+          "tests/test_command.py",
+          "tests/test_round_outcomes.py"
+        ],
+        "validation_anchor": "round-outcomes"
+      },
+      "maturity": "computational_prototype",
+      "module": "decoder_witness.round_outcomes",
+      "public_entry_points": [
+        "RoundOutcomeError",
+        "export_outcomes",
+        "main"
+      ],
+      "schema_ids_qualified": [
+        "decoder_witness.round_outcome.v1"
+      ]
+    }
+  ],
+  "claims": [],
+  "evidence_maturity": "computational_prototype",
+  "lifecycle": "public_repository",
+  "qualified_owned_schema_ids": [
+    "decoder_witness.round_outcome.v1"
+  ],
+  "repository_name": "DECODER-WITNESS",
+  "source_metadata": {
+    "path": "repository-domain.json",
+    "sha256": "4f09b9033c076b6e3e0b2ab046e83966c565e8949d1bca29eddb11acf36fe85a"
+  }
+}

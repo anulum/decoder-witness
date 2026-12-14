@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "argv": [
+        "decoder-witness",
+        "round-outcomes",
+        "export",
+        "observations.json"
+      ],
+      "exit": 0,
+      "files": {
+        "observations.json": "{\"config_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\", \"decoder_revision\": \"boundary-check\", \"evidence\": \"simulated\", \"profile\": \"decode-observables.v1\", \"rounds\": [{\"attempt_id\": \"a1\", \"decoded_bits\": \"01\", \"reference_bits\": \"01\", \"round_id\": \"r1\", \"syndrome_cleared\": true}, {\"attempt_id\": \"a2\", \"decoded_bits\": \"01\", \"reference_bits\": \"01\", \"round_id\": \"r2\", \"syndrome_cleared\": false}, {\"attempt_id\": \"a3\", \"decoded_bits\": \"01\", \"reference_bits\": null, \"round_id\": \"r3\", \"syndrome_cleared\": true}], \"run_sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"trace_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      },
+      "name": "export-valid",
+      "report": {
+        "denominator": "single_round_trial",
+        "outcomes": [
+          {
+            "attempt_id": "a1",
+            "failed": false,
+            "round_id": "r1"
+          },
+          {
+            "attempt_id": "a2",
+            "failed": true,
+            "round_id": "r2"
+          },
+          {
+            "attempt_id": "a3",
+            "failed": null,
+            "round_id": "r3"
+          }
+        ],
+        "producer": "DECODER-WITNESS",
+        "profile": "decode-logical-rounds.v1",
+        "source_sha256": "d04f5a58708bd60cb101b05fad7764fb59400245a98da57dd6bb8fc128721a61"
+      }
+    },
+    {
+      "argv": [
+        "decoder-witness",
+        "round-outcomes",
+        "export",
+        "observations.json"
+      ],
+      "exit": 2,
+      "files": {
+        "observations.json": "{\"config_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\", \"decoder_revision\": \"boundary-check\", \"evidence\": \"simulated\", \"profile\": \"decode-observables.v2\", \"rounds\": [{\"attempt_id\": \"a1\", \"decoded_bits\": \"01\", \"reference_bits\": \"01\", \"round_id\": \"r1\", \"syndrome_cleared\": true}, {\"attempt_id\": \"a2\", \"decoded_bits\": \"01\", \"reference_bits\": \"01\", \"round_id\": \"r2\", \"syndrome_cleared\": false}, {\"attempt_id\": \"a3\", \"decoded_bits\": \"01\", \"reference_bits\": null, \"round_id\": \"r3\", \"syndrome_cleared\": true}], \"run_sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"trace_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      },
+      "name": "export-other-profile",
+      "report": {
+        "code": "invalid_profile",
+        "status": "refused"
+      }
+    },
+    {
+      "argv": [
+        "decoder-witness",
+        "round-outcomes",
+        "export",
+        "absent.json"
+      ],
+      "exit": 3,
+      "files": {},
+      "name": "export-missing",
+      "report": {
+        "code": "input_unavailable",
+        "status": "unavailable"
+      }
+    },
+    {
+      "argv": [
+        "decoder-witness",
+        "round-outcomes",
+        "export"
+      ],
+      "exit": 4,
+      "files": {},
+      "name": "invalid-invocation",
+      "report": {
+        "code": "invalid_arguments",
+        "status": "invalid_invocation"
+      }
+    },
+    {
+      "argv": [
+        "decoder-witness",
+        "unknown"
+      ],
+      "exit": 4,
+      "files": {},
+      "name": "unknown-group",
+      "report": {
+        "code": "invalid_arguments",
+        "status": "invalid_invocation"
+      }
+    }
+  ]
+}

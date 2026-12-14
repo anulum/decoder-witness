@@ -1,0 +1,33 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "author": [
+    {
+      "affiliation": {
+        "name": "ANULUM",
+        "type": "Organization"
+      },
+      "email": "protoscience@anulum.li",
+      "familyName": "Šotek",
+      "givenName": "Miroslav",
+      "id": "https://orcid.org/0009-0009-3560-0851",
+      "type": "Person"
+    }
+  ],
+  "codeRepository": "https://github.com/anulum/decoder-witness",
+  "description": "Repository validation tooling, design and a first computational prototype (a per-trial round outcome exporter) for an independent tool that evaluates decoders of quantum error-correcting codes on identified syndrome data against withheld logical outcomes. No decoder, data set or record schema is released.",
+  "developmentStatus": "https://www.repostatus.org/#concept",
+  "issueTracker": "https://github.com/anulum/decoder-witness/issues",
+  "keywords": [
+    "quantum error correction",
+    "decoder benchmarking",
+    "syndrome data",
+    "logical error rate"
+  ],
+  "license": "https://spdx.org/licenses/AGPL-3.0-or-later",
+  "name": "Decoder Witness",
+  "programmingLanguage": [
+    "Python"
+  ],
+  "type": "SoftwareSourceCode",
+  "url": "https://anulum.li/"
+}
