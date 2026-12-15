@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# DECODER-WITNESS — repository facts of the shared foundation tools
+
+[repository]
+name = "DECODER-WITNESS"
+scope = "implemented_capability"
+code_paths = ["src", "tools", "tests"]
+
+[schedule]
+scorecard_cron = "8 3 * * 1"
+
+[pins]
+"dependency-provenance.json" = "299a6670c2b8d0f4090e8c6c957292f1d5cb612de0423416540567415e737ea2"
+"native-tool-provenance.json" = "c7c2fc3acaee3d8a4f1d26554bea754458ce8860f220f78563a13cbbe4d5a529"
+"workflow-provenance.json" = "ac13ec0ef2cfdc3d5eae757f63253a5edb4d24fde5af8e0438c4f176fb0dd09b"
+
+[sizes]
+"native-tool-provenance.json" = 8250
