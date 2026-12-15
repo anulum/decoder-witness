@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
+from jsonschema.protocols import Validator
 
 from decoder_witness.round_outcomes import (
     INPUT_PROFILE,
@@ -70,10 +71,13 @@ def _code(raw: Any) -> str:
     return caught.value.code
 
 
+def _json(value: object) -> Any:
+    """Return ``value`` as its JSON document reads back, the form the schema judges."""
+    return json.loads(json.dumps(value))
+
+
 def _outcomes(rounds: list[dict[str, object]]) -> list[object]:
-    sidecar = export_outcomes(_raw(_document(rounds)))
-    outcomes = sidecar["outcomes"]
-    assert isinstance(outcomes, list)
+    outcomes: list[dict[str, object]] = _json(export_outcomes(_raw(_document(rounds))))["outcomes"]
     return [row["failed"] for row in outcomes]
 
 
@@ -170,7 +174,7 @@ def test_names_and_bits_at_their_bounds() -> None:
         (_raw(_document(decoder_revision="-leading")), "invalid_identity"),
         (_raw(_document(decoder_revision=3)), "invalid_identity"),
         (_raw(_document(rounds={})), "invalid_rounds"),
-        (_raw(_document(rounds=[[]])), "invalid_trial"),
+        (_raw(_document(rounds=[list[object]()])), "invalid_trial"),
         (_raw(_document(rounds=[sorted(_trial("r1"))])), "invalid_trial"),
         (_raw(_document(rounds=[{**_trial("r1"), "extra": 1}])), "invalid_trial"),
         (_raw(_document(rounds=[{"round_id": "r1"}])), "invalid_trial"),
@@ -259,7 +263,7 @@ def test_main_defaults_to_the_process_arguments_and_standard_output(
     assert capsys.readouterr().out.startswith("usage: decoder-witness round-outcomes")
 
 
-def _validator() -> Draft202012Validator:
+def _validator() -> Validator:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     assert schema["$id"] == SCHEMA_ID
@@ -282,7 +286,7 @@ def test_every_exported_sidecar_satisfies_the_schema() -> None:
         _trial("r4", cleared=False),
     ]
     for document in (_document(rounds), _document([]), _document(evidence="measured")):
-        assert list(validator.iter_errors(export_outcomes(_raw(document)))) == []
+        assert list(validator.iter_errors(_json(export_outcomes(_raw(document))))) == []
 
 
 @pytest.mark.parametrize(
@@ -300,9 +304,9 @@ def test_every_exported_sidecar_satisfies_the_schema() -> None:
         {"outcomes": [{"round_id": "r1", "attempt_id": "a1", "failed": None, "extra": 1}]},
     ],
 )
-def test_the_schema_refuses_a_changed_sidecar(change: dict[str, object]) -> None:
+def test_the_schema_refuses_a_changed_sidecar(change: dict[str, Any]) -> None:
     """A sidecar with a changed constant, format or field does not satisfy the schema."""
-    sidecar = export_outcomes(_raw(_document()))
+    sidecar: dict[str, Any] = _json(export_outcomes(_raw(_document())))
     assert list(_validator().iter_errors({**sidecar, **change})) != []
     missing = {key: value for key, value in sidecar.items() if key != "outcomes"}
     assert list(_validator().iter_errors(missing)) != []

@@ -1,66 +1,76 @@
 {
-  "description": "Hand-written decision guards per module, from reading the source; independent of the tool's own enumeration.",
-  "modules": [
+ "description": "Hand-written decision guards per module, from reading the source; independent of the tool's own enumeration.",
+ "modules": [
+  {
+   "guards": [
     {
-      "guards": [
-        {
-          "count": 2,
-          "function": "main",
-          "kind": "return"
-        }
-      ],
-      "path": "src/decoder_witness/command.py",
-      "tests": [
-        "tests/test_command.py"
-      ]
+     "count": 2,
+     "function": "main",
+     "kind": "return"
+    }
+   ],
+   "path": "src/decoder_witness/command.py",
+   "tests": [
+    "tests/test_command.py"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "count": 1,
+     "function": "_pairs",
+     "kind": "raise"
     },
     {
-      "guards": [
-        {
-          "count": 1,
-          "function": "_pairs",
-          "kind": "raise"
-        },
-        {
-          "count": 1,
-          "function": "_name",
-          "kind": "raise"
-        },
-        {
-          "count": 1,
-          "function": "_bits",
-          "kind": "return"
-        },
-        {
-          "count": 1,
-          "function": "_bits",
-          "kind": "raise"
-        },
-        {
-          "count": 2,
-          "function": "_failed",
-          "kind": "return"
-        },
-        {
-          "count": 12,
-          "function": "export_outcomes",
-          "kind": "raise"
-        },
-        {
-          "count": 1,
-          "function": "export_outcomes",
-          "kind": "continue"
-        },
-        {
-          "count": 2,
-          "function": "main",
-          "kind": "return"
-        }
-      ],
-      "path": "src/decoder_witness/round_outcomes.py",
-      "tests": [
-        "tests/test_round_outcomes.py"
-      ]
+     "count": 1,
+     "function": "_name",
+     "kind": "raise"
+    },
+    {
+     "count": 1,
+     "function": "_bits",
+     "kind": "return"
+    },
+    {
+     "count": 1,
+     "function": "_bits",
+     "kind": "raise"
+    },
+    {
+     "count": 2,
+     "function": "_failed",
+     "kind": "return"
+    },
+    {
+     "count": 2,
+     "function": "main",
+     "kind": "return"
+    },
+    {
+     "count": 6,
+     "function": "_document",
+     "kind": "raise"
+    },
+    {
+     "count": 2,
+     "function": "_rows",
+     "kind": "raise"
+    },
+    {
+     "count": 4,
+     "function": "_trials",
+     "kind": "raise"
+    },
+    {
+     "count": 1,
+     "function": "_trials",
+     "kind": "continue"
     }
-  ]
+   ],
+   "path": "src/decoder_witness/round_outcomes.py",
+   "tests": [
+    "tests/test_round_outcomes.py"
+   ]
+  }
+ ]
 }

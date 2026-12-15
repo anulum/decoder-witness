@@ -26,6 +26,13 @@ DECODER-WITNESS — repository foundation
 
 ### Changed
 
+- The implemented capability is checked by the practice lanes of the repository standard: a second strict
+  type checker, an exhaustive import-layer contract, declared dependencies, complexity ceilings, doctests
+  of every public module, a test suite in random order with every warning an error, and a dead-code report
+  for review. Each blocking lane is a make target and a preflight check, and a test plants one violation
+  per lane.
+- The round outcome exporter is split into its document, trial-list and trial readers. No rule, limit or
+  message changes.
 - Development tools move to ruff 0.17.7, playwright 1.66.0, types-Markdown 3.11.4.20261206, types-PyYAML
   6.0.12.20261206 and uv 0.13.14, in the direct pins, the hash lock and the dependency receipt. CI selects uv
   0.13.14 by its release digest, the development container starts from the image of that release, and CodeQL

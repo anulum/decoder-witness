@@ -34,7 +34,7 @@ def test_package_declares_its_development_version() -> None:
 
 def test_group_receives_its_arguments_unchanged(tmp_path: Path) -> None:
     """The round-outcomes group runs with the arguments that follow its name."""
-    document = {
+    document: dict[str, object] = {
         "profile": INPUT_PROFILE,
         "trace_sha256": "a" * 64,
         "run_sha256": "b" * 64,

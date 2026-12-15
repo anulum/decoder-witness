@@ -37,7 +37,7 @@ import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TextIO
+from typing import TextIO, TypeIs
 
 __all__ = ["RoundOutcomeError", "export_outcomes", "main"]
 
@@ -119,6 +119,82 @@ def _failed(cleared: bool | None, mismatch: bool | None) -> bool | None:
     return None
 
 
+def _is_object(value: object) -> TypeIs[dict[str, object]]:
+    """Return whether ``value`` is a JSON object.
+
+    JSON parsing gives every key of an object as a string, so only the container is checked.
+    """
+    return isinstance(value, dict)
+
+
+def _document(raw: object) -> dict[str, object]:
+    """Read the document header: bytes, size, strict JSON, closed fields, profile and digests."""
+    if not isinstance(raw, bytes):
+        raise RoundOutcomeError("expected_bytes")
+    if len(raw) > MAX_INPUT_BYTES:
+        raise RoundOutcomeError("document_too_large")
+    try:
+        document: object = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs)
+    except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
+        raise RoundOutcomeError("invalid_json") from error
+    if not _is_object(document) or document.keys() != _DOCUMENT_FIELDS:
+        raise RoundOutcomeError("unexpected_fields")
+    if document["profile"] != INPUT_PROFILE:
+        raise RoundOutcomeError("invalid_profile")
+    if document["evidence"] not in _EVIDENCE:
+        raise RoundOutcomeError("invalid_evidence")
+    for key in _IDENTITY:
+        digest = document[key]
+        if not isinstance(digest, str) or _DIGEST.fullmatch(digest) is None:
+            raise RoundOutcomeError("invalid_digest")
+    return document
+
+
+def _is_array(value: object) -> TypeIs[list[object]]:
+    """Return whether ``value`` is a JSON array."""
+    return isinstance(value, list)
+
+
+def _rows(value: object) -> list[object]:
+    """Read the list of trials, bounded by :data:`MAX_OBSERVATIONS`."""
+    if not _is_array(value):
+        raise RoundOutcomeError("invalid_rounds")
+    if len(value) > MAX_OBSERVATIONS:
+        raise RoundOutcomeError("too_many_observations")
+    return value
+
+
+def _trials(rows: list[object]) -> list[dict[str, object]]:
+    """Give one outcome per trial: unique names, one logical width, a known syndrome state."""
+    seen_rounds: set[str] = set()
+    seen_attempts: set[str] = set()
+    outcomes: list[dict[str, object]] = []
+    width: int | None = None
+    for row in rows:
+        if not _is_object(row) or row.keys() != _TRIAL_FIELDS:
+            raise RoundOutcomeError("invalid_trial")
+        round_id, attempt_id = _name(row["round_id"]), _name(row["attempt_id"])
+        if round_id in seen_rounds or attempt_id in seen_attempts:
+            raise RoundOutcomeError("duplicate_trial")
+        seen_rounds.add(round_id)
+        seen_attempts.add(attempt_id)
+        reference, decoded = _bits(row["reference_bits"]), _bits(row["decoded_bits"])
+        cleared = row["syndrome_cleared"]
+        if cleared is not None and not isinstance(cleared, bool):
+            raise RoundOutcomeError("invalid_syndrome_state")
+        for known in (reference, decoded):
+            if known is None:
+                continue
+            if width is not None and len(known) != width:
+                raise RoundOutcomeError("inconsistent_logical_width")
+            width = len(known)
+        mismatch = None if reference is None or decoded is None else reference != decoded
+        outcomes.append(
+            {"round_id": round_id, "attempt_id": attempt_id, "failed": _failed(cleared, mismatch)}
+        )
+    return outcomes
+
+
 def export_outcomes(raw: bytes) -> dict[str, object]:
     """Compare the prepared and decoded logical bits of each named single-round trial.
 
@@ -140,57 +216,28 @@ def export_outcomes(raw: bytes) -> dict[str, object]:
     RoundOutcomeError
         When the document is not bytes, too large, not strict UTF-8 JSON, or breaks the
         profile; :attr:`RoundOutcomeError.code` names the reason.
+
+    Examples
+    --------
+    One trial whose decoded bits equal the prepared ones, with a cleared syndrome:
+
+    >>> import json
+    >>> trial = {"round_id": "r1", "attempt_id": "a1", "reference_bits": "01",
+    ...          "decoded_bits": "01", "syndrome_cleared": True}
+    >>> document = {"profile": "decode-observables.v1", "trace_sha256": "a" * 64,
+    ...             "run_sha256": "b" * 64, "config_sha256": "c" * 64,
+    ...             "decoder_revision": "rev-1", "evidence": "simulated", "rounds": [trial]}
+    >>> sidecar = export_outcomes(json.dumps(document).encode())
+    >>> sidecar["denominator"], sidecar["outcomes"]
+    ('single_round_trial', [{'round_id': 'r1', 'attempt_id': 'a1', 'failed': False}])
+    >>> export_outcomes(b"[]")
+    Traceback (most recent call last):
+    ...
+    decoder_witness.round_outcomes.RoundOutcomeError: unexpected_fields
     """
-    if not isinstance(raw, bytes):
-        raise RoundOutcomeError("expected_bytes")
-    if len(raw) > MAX_INPUT_BYTES:
-        raise RoundOutcomeError("document_too_large")
-    try:
-        document = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs)
-    except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
-        raise RoundOutcomeError("invalid_json") from error
-    if not isinstance(document, dict) or set(document) != _DOCUMENT_FIELDS:
-        raise RoundOutcomeError("unexpected_fields")
-    if document["profile"] != INPUT_PROFILE:
-        raise RoundOutcomeError("invalid_profile")
-    if document["evidence"] not in _EVIDENCE:
-        raise RoundOutcomeError("invalid_evidence")
-    for key in _IDENTITY:
-        digest = document[key]
-        if not isinstance(digest, str) or _DIGEST.fullmatch(digest) is None:
-            raise RoundOutcomeError("invalid_digest")
+    document = _document(raw)
+    outcomes = _trials(_rows(document["rounds"]))
     revision = _name(document["decoder_revision"])
-    rows = document["rounds"]
-    if not isinstance(rows, list):
-        raise RoundOutcomeError("invalid_rounds")
-    if len(rows) > MAX_OBSERVATIONS:
-        raise RoundOutcomeError("too_many_observations")
-    seen_rounds: set[str] = set()
-    seen_attempts: set[str] = set()
-    outcomes: list[dict[str, object]] = []
-    width: int | None = None
-    for row in rows:
-        if not isinstance(row, dict) or set(row) != _TRIAL_FIELDS:
-            raise RoundOutcomeError("invalid_trial")
-        round_id, attempt_id = _name(row["round_id"]), _name(row["attempt_id"])
-        if round_id in seen_rounds or attempt_id in seen_attempts:
-            raise RoundOutcomeError("duplicate_trial")
-        seen_rounds.add(round_id)
-        seen_attempts.add(attempt_id)
-        reference, decoded = _bits(row["reference_bits"]), _bits(row["decoded_bits"])
-        cleared = row["syndrome_cleared"]
-        if cleared is not None and type(cleared) is not bool:
-            raise RoundOutcomeError("invalid_syndrome_state")
-        for known in (reference, decoded):
-            if known is None:
-                continue
-            if width is not None and len(known) != width:
-                raise RoundOutcomeError("inconsistent_logical_width")
-            width = len(known)
-        mismatch = None if reference is None or decoded is None else reference != decoded
-        outcomes.append(
-            {"round_id": round_id, "attempt_id": attempt_id, "failed": _failed(cleared, mismatch)}
-        )
     return {
         "profile": OUTPUT_PROFILE,
         "producer": "DECODER-WITNESS",
