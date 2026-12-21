@@ -81,6 +81,7 @@ API_MODULES = frozenset(
         "capability_grounding",
         "wheel_boundary",
         "repro_build",
+        "release_check",
         "guard_mutation",
         "dead_code_report",
         "decoder_witness.round_outcomes",
