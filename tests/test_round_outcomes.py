@@ -12,6 +12,9 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import subprocess
+import sys
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -33,6 +36,10 @@ from decoder_witness.round_outcomes import (
 
 DIGESTS = {"trace_sha256": "a" * 64, "run_sha256": "b" * 64, "config_sha256": "c" * 64}
 ROOT = Path(__file__).resolve().parents[1]
+COVERED = [
+    *(sys.executable, "-m", "coverage", "run"),
+    *("--branch", "--parallel-mode", "--source=src"),
+]
 SCHEMA_PATH = ROOT / "schemas" / f"{SCHEMA_ID}.schema.json"
 
 
@@ -254,13 +261,23 @@ def test_help_prints_the_usage(flag: str) -> None:
     assert text.startswith("usage: decoder-witness round-outcomes export OBSERVATIONS\n")
 
 
-def test_main_defaults_to_the_process_arguments_and_standard_output(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Without arguments the group reads the process arguments and writes to standard output."""
-    monkeypatch.setattr("sys.argv", ["decoder-witness", "--help"])
-    assert main() == 0
-    assert capsys.readouterr().out.startswith("usage: decoder-witness round-outcomes")
+def test_group_reads_the_arguments_and_output_of_its_process(tmp_path: Path) -> None:
+    """An entry script like the installed command's reads a real process's arguments and output."""
+    script = tmp_path / "decoder-witness"
+    script.write_text(
+        "import sys\n\nfrom decoder_witness.round_outcomes import main\n\nsys.exit(main())\n"
+    )
+    result = subprocess.run(
+        [*COVERED, str(script), "--help"],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(ROOT / "src")},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("usage: decoder-witness round-outcomes")
 
 
 def _validator() -> Validator:

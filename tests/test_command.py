@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,6 +22,11 @@ from decoder_witness import __version__
 from decoder_witness.command import main
 from decoder_witness.round_outcomes import INPUT_PROFILE, export_outcomes
 
+ROOT = Path(__file__).resolve().parents[1]
+COVERED = [
+    *(sys.executable, "-m", "coverage", "run"),
+    *("--branch", "--parallel-mode", "--source=src"),
+]
 _INVALID = '{"code": "invalid_arguments", "status": "invalid_invocation"}\n'
 
 
@@ -67,10 +75,20 @@ def test_help_lists_the_groups(flag: str) -> None:
     assert "round-outcomes  export OBSERVATIONS" in text
 
 
-def test_main_defaults_to_the_process_arguments_and_standard_output(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Without arguments the command reads the process arguments and writes to standard output."""
-    monkeypatch.setattr("sys.argv", ["decoder-witness", "-h"])
-    assert main() == 0
-    assert capsys.readouterr().out.startswith("usage: decoder-witness GROUP ARGUMENTS\n")
+def test_command_reads_the_arguments_and_output_of_its_process(tmp_path: Path) -> None:
+    """An entry script like the installed command's reads a real process's arguments and output."""
+    script = tmp_path / "decoder-witness"
+    script.write_text(
+        "import sys\n\nfrom decoder_witness.command import main\n\nsys.exit(main())\n"
+    )
+    result = subprocess.run(
+        [*COVERED, str(script), "-h"],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(ROOT / "src")},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("usage: decoder-witness GROUP ARGUMENTS\n")
