@@ -210,7 +210,7 @@ PUBLIC_PATHS = REQUIRED_PATHS | frozenset(
 SELECTED_CONFIGURATION = {
     ".gitignore": "a36fbb90895a4d9a013db840e1f2cd58083afdf85a4430aee3cf2b28ba474335",
     ".gitattributes": "1388f302be6b47ec46986b212b3cc22b6c53e85e227714e65ddcaee01789da0a",
-    ".github/dependabot.yml": "0d709651f218c4c9ba5f0c1fb33a6173ab3e509df7aa0c2068263620d121e3ba",
+    ".github/dependabot.yml": "99936f0b235ad68f9db3ea5dc324b483f757121e7b19568f7eb7d5dfc598e6e4",
 }
 DIRECTORIES = frozenset({"LICENSES", "tests"})
 EXCLUDED = frozenset(

@@ -39,9 +39,9 @@
   ],
   "repository_name": "DECODER-WITNESS",
   "tooling_python": {
-    "actual_version": "3.13.16",
+    "actual_version": "3.13.18",
     "design_baseline": "3.13",
-    "development_lock_sha256": "a0c1f2540a4515bc7605520fb10877895121ff90ade58deb51460c31578ec190",
+    "development_lock_sha256": "dd6cf958b78704e625d43841b5bbdff52fae720c3eced160fe3178f3a4a3f6eb",
     "supported_range": ">=3.13.16,<3.14"
   },
   "validation_profile": {
