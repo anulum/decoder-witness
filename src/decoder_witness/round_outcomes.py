@@ -127,6 +127,14 @@ def _is_object(value: object) -> TypeIs[dict[str, object]]:
     return isinstance(value, dict)
 
 
+def _integer(digits: str) -> int:
+    # The interpreter refuses to convert very long numbers with an error of its own.
+    try:
+        return int(digits)
+    except ValueError:
+        raise RoundOutcomeError("invalid_json") from None
+
+
 def _document(raw: object) -> dict[str, object]:
     """Read the document header: bytes, size, strict JSON, closed fields, profile and digests."""
     if not isinstance(raw, bytes):
@@ -134,7 +142,9 @@ def _document(raw: object) -> dict[str, object]:
     if len(raw) > MAX_INPUT_BYTES:
         raise RoundOutcomeError("document_too_large")
     try:
-        document: object = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs)
+        document: object = json.loads(
+            raw.decode("utf-8"), object_pairs_hook=_pairs, parse_int=_integer
+        )
     except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
         raise RoundOutcomeError("invalid_json") from error
     if not _is_object(document) or document.keys() != _DOCUMENT_FIELDS:
