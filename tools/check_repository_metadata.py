@@ -22,7 +22,7 @@ REPOSITORY_NAME = "DECODER-WITNESS"
 LIFECYCLE = "public_repository"
 #: The canonical public remote: the lower-case repository name under the owner account.
 PUBLIC_REMOTE = "https://github.com/anulum/decoder-witness"
-LOCK_SHA256 = "1009e093399f40970b6cec0ec06fa3e387e1917a260f48a7b0ed41681503be78"
+LOCK_SHA256 = "1541cda1d99633193586c3abb3c27b8e605c52e9336e8db7a4ce508db9d4de6d"
 MAX_INPUT_BYTES = 1_048_576
 
 
